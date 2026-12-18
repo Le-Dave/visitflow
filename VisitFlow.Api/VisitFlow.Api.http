@@ -1,6 +1,29 @@
-@VisitFlow.Api_HostAddress = http://localhost:5192
+@baseUrl = http://localhost:5192
 
-GET {{VisitFlow.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Créer une visite valide
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
 
-###
+{
+  "inmateId": 1,
+  "visitorId": 1,
+  "visitDate": "2027-01-05",
+  "slotStart": "10:00:00"
+}
+
+### 2. Créer une visite avec un détenu inexistant
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{
+  "inmateId": 99,
+  "visitorId": 1,
+  "visitDate": "2027-01-05",
+  "slotStart": "11:00:00"
+}
+
+### 3. Lister les visites
+GET {{baseUrl}}/api/visits
+
+### 4. Lire une visite qui n'existe pas
+GET {{baseUrl}}/api/visits/999
