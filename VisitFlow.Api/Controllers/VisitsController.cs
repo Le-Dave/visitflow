@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using VisitFlow.Api.Data;
 using VisitFlow.Api.Models;
 using VisitFlow.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VisitFlow.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]          // → /api/visits
+[Authorize]                          // ← toute la classe exige un token
 public class VisitsController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -21,6 +23,7 @@ public class VisitsController : ControllerBase
 
     // GET /api/visits
     [HttpGet]
+    [Authorize(Roles = "Officer")]       // ← seul un agent voit toutes les visites
     public async Task<ActionResult<List<Visit>>> GetAll()
     {
         return await _db.Visits.ToListAsync();
@@ -48,10 +51,12 @@ public class VisitsController : ControllerBase
 
     // PATCH /api/visits/2/approve
     [HttpPatch("{id}/approve")]
+    [Authorize(Roles = "Officer")]           // ← idem pour approuver
     public Task<ActionResult<Visit>> Approve(int id) => ChangeStatus(id, VisitStatus.Approved);
 
     // PATCH /api/visits/2/reject
     [HttpPatch("{id}/reject")]
+    [Authorize(Roles = "Officer")]           // ← et pour refuser
     public Task<ActionResult<Visit>> Reject(int id) => ChangeStatus(id, VisitStatus.Rejected);
 
     private async Task<ActionResult<Visit>> ChangeStatus(int id, VisitStatus newStatus)
