@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using VisitFlow.Api.Data;
 using System.Text.Json.Serialization;
 using VisitFlow.Api.Services;
+using Microsoft.AspNetCore.Identity;
+using VisitFlow.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +24,16 @@ builder.Services.AddScoped<IVisitService, VisitService>();
 
 builder.Services.AddOpenApi();
 
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+    DbSeeder.SeedUsers(db, hasher);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

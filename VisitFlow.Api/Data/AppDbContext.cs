@@ -11,11 +11,15 @@ public class AppDbContext : DbContext
     public DbSet<Inmate> Inmates => Set<Inmate>();
     public DbSet<Visitor> Visitors => Set<Visitor>();
     public DbSet<Visit> Visits => Set<Visit>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Stocke "Pending" en texte au lieu de 0, plus lisible dans la base
         modelBuilder.Entity<Visit>().Property(v => v.Status).HasConversion<string>();
+
+        // Deux comptes ne peuvent pas avoir le même email
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
 
         // Données fictives de départ
         modelBuilder.Entity<Prison>().HasData(
