@@ -87,3 +87,22 @@ PATCH {{baseUrl}}/api/visits/999/approve
 
 ### 16. Approuver la visite 1 → 200, status "Approved"
 PATCH {{baseUrl}}/api/visits/1/approve
+
+### 17. Connexion agent → 200 + token
+# @name loginOfficer
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "officer@visitflow.test", "password": "Officer123!" }
+
+### 18. Mauvais mot de passe → 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "officer@visitflow.test", "password": "wrong" }
+
+### 19. Email inconnu → 401, même message
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "nobody@visitflow.test", "password": "Officer123!" }

@@ -26,6 +26,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
+builder.Services.AddScoped<TokenService>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
