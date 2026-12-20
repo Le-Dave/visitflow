@@ -4,6 +4,7 @@ using VisitFlow.Api.Data;
 using VisitFlow.Api.Models;
 using VisitFlow.Api.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace VisitFlow.Api.Controllers;
 
@@ -14,11 +15,13 @@ public class VisitsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IVisitService _visitService;
+    private readonly IAuditService _auditService;
 
-    public VisitsController(AppDbContext db, IVisitService visitService)
+    public VisitsController(AppDbContext db, IVisitService visitService, IAuditService auditService)
     {
         _db = db;
         _visitService = visitService;
+        _auditService = auditService;
     }
 
     // GET /api/visits
@@ -62,8 +65,27 @@ public class VisitsController : ControllerBase
     private async Task<ActionResult<Visit>> ChangeStatus(int id, VisitStatus newStatus)
     {
         var (visit, error) = await _visitService.ChangeStatusAsync(id, newStatus);
-        if (error is not null) return BadRequest(error);   // 400
-        if (visit is null) return NotFound();              // 404
-        return Ok(visit);                                  // 200
+        if (error is not null) return BadRequest(error);
+        if (visit is null) return NotFound();
+
+        // L'identité de l'agent vient du token, pas du client
+        await _auditService.LogAsync(new AuditLog
+        {
+            Action = newStatus == VisitStatus.Approved ? "VisitApproved" : "VisitRejected",
+            VisitId = visit.Id,
+            OfficerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+            OfficerEmail = User.FindFirstValue(ClaimTypes.Email) ?? "",
+            Timestamp = DateTime.UtcNow
+        });
+
+        return Ok(visit);
+    }
+
+    // GET /api/visits/4/audit
+    [HttpGet("{id}/audit")]
+    [Authorize(Roles = "Officer")]
+    public async Task<ActionResult<List<AuditLog>>> GetAudit(int id)
+    {
+        return await _auditService.GetByVisitAsync(id);
     }
 }

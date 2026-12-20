@@ -128,3 +128,15 @@ Authorization: Bearer {{loginOfficer.response.body.$.token}}
 ### 24. Liste avec le token agent → 200
 GET {{baseUrl}}/api/visits
 Authorization: Bearer {{loginOfficer.response.body.$.token}}
+
+### 25. Approuver la visite 4 → 200 + audit
+PATCH {{baseUrl}}/api/visits/4/approve
+Authorization: Bearer {{loginOfficer.response.body.$.token}}
+
+### 26. Refuser la visite 5 → 200 + audit
+PATCH {{baseUrl}}/api/visits/5/reject
+Authorization: Bearer {{loginOfficer.response.body.$.token}}
+
+### 27. Historique de la visite 4 → 200, 1 entrée
+GET {{baseUrl}}/api/visits/4/audit
+Authorization: Bearer {{loginOfficer.response.body.$.token}}
