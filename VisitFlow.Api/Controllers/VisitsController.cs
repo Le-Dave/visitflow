@@ -45,4 +45,20 @@ public class VisitsController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = visit!.Id }, visit); // 201
     }
+
+    // PATCH /api/visits/2/approve
+    [HttpPatch("{id}/approve")]
+    public Task<ActionResult<Visit>> Approve(int id) => ChangeStatus(id, VisitStatus.Approved);
+
+    // PATCH /api/visits/2/reject
+    [HttpPatch("{id}/reject")]
+    public Task<ActionResult<Visit>> Reject(int id) => ChangeStatus(id, VisitStatus.Rejected);
+
+    private async Task<ActionResult<Visit>> ChangeStatus(int id, VisitStatus newStatus)
+    {
+        var (visit, error) = await _visitService.ChangeStatusAsync(id, newStatus);
+        if (error is not null) return BadRequest(error);   // 400
+        if (visit is null) return NotFound();              // 404
+        return Ok(visit);                                  // 200
+    }
 }

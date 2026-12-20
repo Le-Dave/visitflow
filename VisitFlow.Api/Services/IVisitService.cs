@@ -5,4 +5,6 @@ namespace VisitFlow.Api.Services;
 public interface IVisitService
 {
     Task<(Visit? Visit, string? Error)> CreateAsync(CreateVisitRequest request);
+
+    Task<(Visit? Visit, string? Error)> ChangeStatusAsync(int id, VisitStatus newStatus);
 }

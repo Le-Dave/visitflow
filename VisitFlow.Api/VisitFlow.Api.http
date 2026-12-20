@@ -75,3 +75,15 @@ POST {{baseUrl}}/api/visits
 Content-Type: application/json
 
 { "inmateId": 2, "visitorId": 1, "visitDate": "2027-01-06", "slotStart": "11:00:00" }
+
+### 13. Refuser le doublon (visite 2) → 200, status "Rejected"
+PATCH {{baseUrl}}/api/visits/2/reject
+
+### 14. Le refuser une 2e fois → 400
+PATCH {{baseUrl}}/api/visits/2/reject
+
+### 15. Approuver une visite inexistante → 404
+PATCH {{baseUrl}}/api/visits/999/approve
+
+### 16. Approuver la visite 1 → 200, status "Approved"
+PATCH {{baseUrl}}/api/visits/1/approve

@@ -62,4 +62,18 @@ public class VisitService : IVisitService
         await _db.SaveChangesAsync();
         return (visit, null);
     }
+
+    public async Task<(Visit? Visit, string? Error)> ChangeStatusAsync(int id, VisitStatus newStatus)
+    {
+        var visit = await _db.Visits.FindAsync(id);
+        if (visit is null)
+            return (null, null);          // ni visite ni erreur = introuvable → 404
+
+        if (visit.Status != VisitStatus.Pending)
+            return (null, $"Cette visite a déjà le statut {visit.Status}.");
+
+        visit.Status = newStatus;
+        await _db.SaveChangesAsync();     // UPDATE Visits SET Status = ... WHERE Id = ...
+        return (visit, null);
+    }
 }
