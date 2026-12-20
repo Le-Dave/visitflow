@@ -27,3 +27,51 @@ GET {{baseUrl}}/api/visits
 
 ### 4. Lire une visite qui n'existe pas
 GET {{baseUrl}}/api/visits/999
+
+### 5. Visiteur non approuvé → 400
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 1, "visitorId": 2, "visitDate": "2027-01-05", "slotStart": "11:00:00" }
+
+### 6. Date passée → 400
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 1, "visitorId": 1, "visitDate": "2020-01-01", "slotStart": "11:00:00" }
+
+### 7. Créneau déjà pris (10:00 existe déjà) → 400
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 1, "visitorId": 1, "visitDate": "2027-01-05", "slotStart": "10:00:00" }
+
+### 8. Visite à 11:00 → 201 (2e visite du jour)
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 1, "visitorId": 1, "visitDate": "2027-01-05", "slotStart": "11:00:00" }
+
+### 9. Visite à 12:00 → 201 (3e visite du jour)
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 2, "visitorId": 1, "visitDate": "2027-01-05", "slotStart": "12:00:00" }
+
+### 10. Visite à 13:00 → 400 (quota de 3 atteint)
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 2, "visitorId": 1, "visitDate": "2027-01-05", "slotStart": "13:00:00" }
+
+### 11. Nouvelle date → 201, avec détenu et prison dans la réponse
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 1, "visitorId": 1, "visitDate": "2027-01-06", "slotStart": "10:00:00" }
+
+### 12. Créneau suivant le même jour → 201
+POST {{baseUrl}}/api/visits
+Content-Type: application/json
+
+{ "inmateId": 2, "visitorId": 1, "visitDate": "2027-01-06", "slotStart": "11:00:00" }

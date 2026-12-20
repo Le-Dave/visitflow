@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VisitFlow.Api.Data;
 using VisitFlow.Api.Models;
+using VisitFlow.Api.Services;
 
 namespace VisitFlow.Api.Controllers;
 
@@ -10,10 +11,12 @@ namespace VisitFlow.Api.Controllers;
 public class VisitsController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly IVisitService _visitService;
 
-    public VisitsController(AppDbContext db)   // injecté par .NET
+    public VisitsController(AppDbContext db, IVisitService visitService)
     {
         _db = db;
+        _visitService = visitService;
     }
 
     // GET /api/visits
@@ -36,23 +39,10 @@ public class VisitsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Visit>> Create(CreateVisitRequest request)
     {
-        var inmateExists = await _db.Inmates.AnyAsync(i => i.Id == request.InmateId);
-        var visitorExists = await _db.Visitors.AnyAsync(v => v.Id == request.VisitorId);
-        if (!inmateExists || !visitorExists)
-            return BadRequest("Détenu ou visiteur introuvable.");   // 400
+        var (visit, error) = await _visitService.CreateAsync(request);
+        if (error is not null)
+            return BadRequest(error);                                         // 400
 
-        var visit = new Visit
-        {
-            InmateId = request.InmateId,
-            VisitorId = request.VisitorId,
-            VisitDate = request.VisitDate,
-            SlotStart = request.SlotStart,
-            Status = VisitStatus.Pending       // c'est le serveur qui décide
-        };
-
-        _db.Visits.Add(visit);
-        await _db.SaveChangesAsync();          // INSERT INTO Visits ...
-
-        return CreatedAtAction(nameof(GetById), new { id = visit.Id }, visit);   // 201
+        return CreatedAtAction(nameof(GetById), new { id = visit!.Id }, visit); // 201
     }
 }
