@@ -48,13 +48,18 @@ public class VisitsController : ControllerBase
 
     // POST /api/visits
     [HttpPost]
+    [Authorize(Roles = "Visitor")]
     public async Task<ActionResult<Visit>> Create(CreateVisitRequest request)
     {
-        var (visit, error) = await _visitService.CreateAsync(request);
-        if (error is not null)
-            return BadRequest(error);                                         // 400
+        var visitorClaim = User.FindFirstValue("visitorId");
+        if (visitorClaim is null)
+            return Forbid();
 
-        return CreatedAtAction(nameof(GetById), new { id = visit!.Id }, visit); // 201
+        var (visit, error) = await _visitService.CreateAsync(request, int.Parse(visitorClaim));
+        if (error is not null)
+            return BadRequest(error);
+
+        return CreatedAtAction(nameof(GetById), new { id = visit!.Id }, visit);
     }
 
     // PATCH /api/visits/2/approve

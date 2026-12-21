@@ -140,3 +140,17 @@ Authorization: Bearer {{loginOfficer.response.body.$.token}}
 ### 27. Historique de la visite 4 → 200, 1 entrée
 GET {{baseUrl}}/api/visits/4/audit
 Authorization: Bearer {{loginOfficer.response.body.$.token}}
+
+### 28. Tentative de réserver au nom du visiteur 2 → 201, mais visitorId = 1
+POST {{baseUrl}}/api/visits
+Authorization: Bearer {{loginVisitor.response.body.$.token}}
+Content-Type: application/json
+
+{ "inmateId": 2, "visitorId": 2, "visitDate": "2027-01-08", "slotStart": "11:00:00" }
+
+### 29. Un agent qui tente de réserver → 403
+POST {{baseUrl}}/api/visits
+Authorization: Bearer {{loginOfficer.response.body.$.token}}
+Content-Type: application/json
+
+{ "inmateId": 2, "visitDate": "2027-01-09", "slotStart": "10:00:00" }

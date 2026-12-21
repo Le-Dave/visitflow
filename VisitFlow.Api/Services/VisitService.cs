@@ -13,13 +13,13 @@ public class VisitService : IVisitService
         _db = db;
     }
 
-    public async Task<(Visit? Visit, string? Error)> CreateAsync(CreateVisitRequest request)
+    public async Task<(Visit? Visit, string? Error)> CreateAsync(CreateVisitRequest request, int visitorId)
     {
         // Règle 1 : le détenu (avec sa prison) et le visiteur existent
         var inmate = await _db.Inmates
             .Include(i => i.Prison)
             .FirstOrDefaultAsync(i => i.Id == request.InmateId);
-        var visitor = await _db.Visitors.FindAsync(request.VisitorId);
+        var visitor = await _db.Visitors.FindAsync(visitorId);
         if (inmate is null || visitor is null)
             return (null, "Détenu ou visiteur introuvable.");
 
@@ -52,7 +52,7 @@ public class VisitService : IVisitService
         var visit = new Visit
         {
             InmateId = request.InmateId,
-            VisitorId = request.VisitorId,
+            VisitorId = visitorId,
             VisitDate = request.VisitDate,
             SlotStart = request.SlotStart,
             Status = VisitStatus.Pending

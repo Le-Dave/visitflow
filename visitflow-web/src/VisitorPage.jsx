@@ -25,7 +25,6 @@ function VisitorPage({ token }) {
       method: "POST",
       body: JSON.stringify({
         inmateId: Number(inmateId),
-        visitorId: 1, // TODO : lire l'identité du visiteur dans le token (amélioration prévue)
         visitDate,
         slotStart: slotStart + ":00",
       }),

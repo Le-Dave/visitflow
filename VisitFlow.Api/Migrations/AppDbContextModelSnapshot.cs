@@ -112,10 +112,15 @@ namespace VisitFlow.Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("VisitorId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("VisitorId");
 
                     b.ToTable("Users");
                 });
@@ -202,6 +207,15 @@ namespace VisitFlow.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Prison");
+                });
+
+            modelBuilder.Entity("VisitFlow.Api.Models.User", b =>
+                {
+                    b.HasOne("VisitFlow.Api.Models.Visitor", "Visitor")
+                        .WithMany()
+                        .HasForeignKey("VisitorId");
+
+                    b.Navigation("Visitor");
                 });
 
             modelBuilder.Entity("VisitFlow.Api.Models.Visit", b =>
