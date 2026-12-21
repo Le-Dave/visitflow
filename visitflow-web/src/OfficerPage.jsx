@@ -7,7 +7,6 @@ function OfficerPage({ token }) {
   const [message, setMessage] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Recharge la liste au début, puis à chaque fois que reloadKey change
   useEffect(() => {
     apiFetch("/api/visits", token)
       .then((res) => res.json())
@@ -20,17 +19,16 @@ function OfficerPage({ token }) {
 
     if (res.ok) {
       setMessage(`Visite n° ${id} ${action === "approve" ? "approuvée" : "refusée"}.`);
-      setReloadKey((k) => k + 1); // 0 → 1 → 2… : relance le useEffect
+      setReloadKey((k) => k + 1);
     } else {
       setMessage(await res.text());
     }
   }
 
-  // Calculé à chaque affichage, pas stocké dans le state
   const shown = filter === "All" ? visits : visits.filter((v) => v.status === filter);
 
   return (
-    <div>
+    <div className="card">
       <h2>Tableau de bord agent</h2>
 
       <label>
@@ -43,44 +41,48 @@ function OfficerPage({ token }) {
         </select>
       </label>
 
-      {message && <p>{message}</p>}
+      {message && <p className="message">{message}</p>}
 
       {shown.length === 0 ? (
         <p>Aucune visite.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>N°</th>
-              <th>Détenu</th>
-              <th>Visiteur</th>
-              <th>Date</th>
-              <th>Créneau</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((v) => (
-              <tr key={v.id}>
-                <td>{v.id}</td>
-                <td>{v.inmate?.fullName}</td>
-                <td>{v.visitor?.fullName}</td>
-                <td>{v.visitDate}</td>
-                <td>{v.slotStart.slice(0, 5)}</td>
-                <td>{v.status}</td>
-                <td>
-                  {v.status === "Pending" && (
-                    <>
-                      <button onClick={() => decide(v.id, "approve")}>Approuver</button>{" "}
-                      <button onClick={() => decide(v.id, "reject")}>Refuser</button>
-                    </>
-                  )}
-                </td>
+        <div className="table-wrap"> 
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Détenu</th>
+                <th>Visiteur</th>
+                <th>Date</th>
+                <th>Créneau</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {shown.map((v) => (
+                <tr key={v.id}>
+                  <td>{v.id}</td>
+                  <td>{v.inmate?.fullName}</td>
+                  <td>{v.visitor?.fullName}</td>
+                  <td>{v.visitDate}</td>
+                  <td>{v.slotStart.slice(0, 5)}</td>
+                  <td>{v.status}</td>
+                  <td>
+                    {v.status === "Pending" && (
+                      <>
+                        <button onClick={() => decide(v.id, "approve")}>Approuver</button>{" "}
+                        <button className="danger" onClick={() => decide(v.id, "reject")}>
+                          Refuser
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

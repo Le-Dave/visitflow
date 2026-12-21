@@ -40,7 +40,7 @@ function VisitorPage({ token }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="card" onSubmit={handleSubmit}>
       <h2>Demander une visite</h2>
 
       <label>
@@ -70,7 +70,7 @@ function VisitorPage({ token }) {
       </label>
 
       <button type="submit">Envoyer la demande</button>
-      {message && <p>{message}</p>}
+      {message && <p className="message">{message}</p>}
     </form>
   );
 }

@@ -8,20 +8,26 @@ function App() {
 
   if (auth === null) {
     return (
-      <div>
-        <h1>VisitFlow</h1>
+      <div className="app">
+        <div className="header">
+          <h1>VisitFlow</h1>
+        </div>
         <LoginPage onLogin={setAuth} />
       </div>
     );
   }
 
-    return (
-    <div>
-      <h1>VisitFlow</h1>
-      <p>
-        Connecté avec le rôle : {auth.role}{" "}
-        <button onClick={() => setAuth(null)}>Se déconnecter</button>
-      </p>
+  return (
+    <div className="app">
+      <div className="header">
+        <h1>VisitFlow</h1>
+        <div>
+          {auth.role === "Officer" ? "Agent" : "Visiteur"}{" "}
+          <button className="secondary" onClick={() => setAuth(null)}>
+            Se déconnecter
+          </button>
+        </div>
+      </div>
 
       {auth.role === "Visitor" ? (
         <VisitorPage token={auth.token} />

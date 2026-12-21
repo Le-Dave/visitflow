@@ -31,7 +31,7 @@ function LoginPage({ onLogin }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="card" onSubmit={handleSubmit}>
       <h2>Connexion</h2>
       <input
         type="email"
@@ -46,7 +46,7 @@ function LoginPage({ onLogin }) {
         onChange={(e) => setPassword(e.target.value)}
       />
       <button type="submit">Se connecter</button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p className="error">{error}</p>}
     </form>
   );
 }
