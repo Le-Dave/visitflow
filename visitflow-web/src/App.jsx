@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LoginPage from "./LoginPage";
+import VisitorPage from "./VisitorPage";
 
 function App() {
   const [auth, setAuth] = useState(null);   // null = pas connecté
@@ -13,11 +14,19 @@ function App() {
     );
   }
 
-  return (
+    return (
     <div>
       <h1>VisitFlow</h1>
-      <p>Connecté avec le rôle : {auth.role}</p>
-      <button onClick={() => setAuth(null)}>Se déconnecter</button>
+      <p>
+        Connecté avec le rôle : {auth.role}{" "}
+        <button onClick={() => setAuth(null)}>Se déconnecter</button>
+      </p>
+
+      {auth.role === "Visitor" ? (
+        <VisitorPage token={auth.token} />
+      ) : (
+        <p>Tableau de bord agent : à venir (étape 4).</p>
+      )}
     </div>
   );
 }
