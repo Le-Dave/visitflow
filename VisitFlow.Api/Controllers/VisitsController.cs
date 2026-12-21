@@ -29,7 +29,12 @@ public class VisitsController : ControllerBase
     [Authorize(Roles = "Officer")]       // ← seul un agent voit toutes les visites
     public async Task<ActionResult<List<Visit>>> GetAll()
     {
-        return await _db.Visits.ToListAsync();
+        return await _db.Visits
+            .Include(v => v.Inmate)
+            .Include(v => v.Visitor)
+            .OrderBy(v => v.VisitDate)
+            .ThenBy(v => v.SlotStart)
+            .ToListAsync();
     }
 
     // GET /api/visits/5

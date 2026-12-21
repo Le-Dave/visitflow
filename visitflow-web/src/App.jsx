@@ -1,6 +1,7 @@
 import { useState } from "react";
 import LoginPage from "./LoginPage";
 import VisitorPage from "./VisitorPage";
+import OfficerPage from "./OfficerPage";
 
 function App() {
   const [auth, setAuth] = useState(null);   // null = pas connecté
@@ -25,7 +26,7 @@ function App() {
       {auth.role === "Visitor" ? (
         <VisitorPage token={auth.token} />
       ) : (
-        <p>Tableau de bord agent : à venir (étape 4).</p>
+        <OfficerPage token={auth.token} />
       )}
     </div>
   );
