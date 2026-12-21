@@ -55,6 +55,12 @@ builder.Services.AddSingleton<IMongoClient>(_ =>
 
 builder.Services.AddScoped<IAuditService, AuditService>();
 
+builder.Services.AddCors(options =>
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")   // seulement notre front
+              .AllowAnyHeader()                       // dont Authorization et Content-Type
+              .AllowAnyMethod()));                    // GET, POST, PATCH…
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -71,6 +77,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthentication();   // 1. qui es-tu ? (lit le token)
 
