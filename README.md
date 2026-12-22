@@ -130,6 +130,10 @@ visitflow/
 └── docs/screenshots/   README images
 ```
 
+## Project management
+
+User stories and sprints are tracked on the [VisitFlow project board](https://github.com/users/Le-Dave/projects/1).
+
 ## Roadmap
 
 - Response DTOs instead of returning EF entities
